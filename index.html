@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>ICU Scheduling Monitor</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css"
+  />
+  <style>
+    html, body, #root {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: #0B1020;
+      color: #E8ECF5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .boot-msg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .boot-card {
+      background-color: #141B2F;
+      border: 1px solid #24304F;
+      border-radius: 14px;
+      padding: 28px 32px;
+      max-width: 460px;
+    }
+    .boot-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      color: #E8ECF5;
+    }
+    .boot-sub {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #B4C0D8;
+      margin: 0;
+    }
+    .boot-accent {
+      color: #2DD4BF;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="boot-msg">
+      <div class="boot-card">
+        <p class="boot-title">ICU Scheduling Monitor</p>
+        <p class="boot-sub">
+          Loading Python (<span class="boot-accent">stlite / WebAssembly</span>) in your browser.
+          The first load downloads SimPy, pandas, and matplotlib and takes a few seconds.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+
+    async function loadApp() {
+      const [appCode, simCode, configText] = await Promise.all([
+        fetch("./app.py").then((r) => r.text()),
+        fetch("./simulation.py").then((r) => r.text()),
+        fetch("./.streamlit/config.toml").then((r) => r.text()),
+      ]);
+
+      mount(
+        {
+          requirements: ["simpy", "pandas", "matplotlib"],
+          entrypoint: "app.py",
+          files: {
+            "app.py": appCode,
+            "simulation.py": simCode,
+            ".streamlit/config.toml": configText,
+          },
+          streamlitConfig: {
+            "theme.base": "dark",
+            "theme.backgroundColor": "#0B1020",
+            "theme.secondaryBackgroundColor": "#141B2F",
+            "theme.textColor": "#E8ECF5",
+            "theme.primaryColor": "#2DD4BF",
+            "client.toolbarMode": "minimal",
+          },
+        },
+        document.getElementById("root")
+      );
+    }
+
+    loadApp().catch((err) => {
+      document.getElementById("root").innerHTML =
+        "<div class='boot-msg'><div class='boot-card'>" +
+        "<p class='boot-title'>Failed to load app</p>" +
+        "<p class='boot-sub'>" + String(err) + "</p>" +
+        "</div></div>";
+    });
+  </script>
+</body>
+</html>
