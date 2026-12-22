@@ -2,7 +2,10 @@
 
 A Streamlit web app that simulates CPU scheduling in an ICU patient monitoring system using SimPy and recommends the safest policy for critical alarms.
 
-**Live demo (GitHub Pages via `stlite` / WebAssembly):**
+**Live app (Streamlit Community Cloud — fast server-side Python):**
+https://icu-scheduler-imlvbvbxgkpw7zqcdkhwhs.streamlit.app/
+
+**Static browser mirror (GitHub Pages via `stlite` / WebAssembly, slower first load):**
 https://mr-arpit7.github.io/icu-scheduler/
 
 ## Files
